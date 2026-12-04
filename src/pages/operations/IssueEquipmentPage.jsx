@@ -1,9 +1,9 @@
 import { useLabTrack, useAuth } from '../../context/hooks';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { PageHeader } from '../../components/common/PageHeader';
 import { BarcodeScanner } from '../../components/scanner/BarcodeScanner';
 import apiClient from '../../api/client';
-import { requestHasLab, requestHasStage, matchingRequestItem } from '../../utils/cart';
+import { cartError, requestHasLab, requestHasStage, matchingRequestItem, remainingIssueAssets } from '../../utils/cart';
 import { validateIssueLab } from '../../utils/issueValidation';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { UserCheck, CheckCircle2, AlertCircle, ShieldCheck, Zap } from 'lucide-react';
@@ -12,10 +12,14 @@ export const IssueEquipmentPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
-  const { equipmentList, requestsList, labsList, issueEquipmentAction, refreshData } = useLabTrack();
+  const { equipmentList, requestsList, labsList, issueEquipmentAction } = useLabTrack();
 
   const [step, setStep] = useState(1);
   const [issuing, setIssuing] = useState(false);
+  const issueLock = useRef(false);
+  const initializedRequest = useRef(null);
+  const [handedOverAssets, setHandedOverAssets] = useState([]);
+  const continuingRequest = handedOverAssets.length > 0;
 
   // Borrower details
   const [borrowerId, setBorrowerId] = useState(''); // Just the string ID for display
@@ -38,9 +42,10 @@ export const IssueEquipmentPage = () => {
   // Auto-Issue from Manage Requests Page
   useEffect(() => {
     const autoRequestId = searchParams.get('autoRequestId');
-    if (autoRequestId && requestsList.length > 0) {
+    if (autoRequestId && autoRequestId !== initializedRequest.current && requestsList.length > 0) {
       const req = requestsList.find(r => r.id === parseInt(autoRequestId));
       if (req && requestHasStage(req, 'APPROVED', assignedLabIds)) {
+        initializedRequest.current = autoRequestId;
         setBorrowerId(`User ID: ${req.requesterId}`);
         setBorrowerUserId(req.requesterId);
         setBorrowerApprovedRequests([req]);
@@ -54,12 +59,17 @@ export const IssueEquipmentPage = () => {
   useEffect(() => {
     if (borrowerUserId) setBorrowerApprovedRequests(requestsList.filter(request =>
       request.requesterId === borrowerUserId && requestHasStage(request, 'APPROVED', assignedLabIds)));
-    if (selectedRequest && selectedRequest !== 'WALKIN') {
-      const latest = requestsList.find(request => request.id === selectedRequest.id);
-      if (latest && !requestHasStage(latest, 'APPROVED', assignedLabIds)) setSelectedRequest(null);
-      else if (latest && latest !== selectedRequest) setSelectedRequest(latest);
+    if (issuing || !selectedRequest || selectedRequest === 'WALKIN') return;
+    const latest = requestsList.find(request => request.id === selectedRequest.id);
+    if (!latest) return;
+    if (continuingRequest && !remainingIssueAssets(latest, assignedLabIds, handedOverAssets).length) {
+      navigate('/transactions', { replace: true });
+    } else if (!requestHasStage(latest, 'APPROVED', assignedLabIds)) {
+      setSelectedRequest(null);
+    } else if (latest !== selectedRequest) {
+      setSelectedRequest(latest);
     }
-  }, [requestsList, selectedRequest, borrowerUserId, assignedLabIds]);
+  }, [requestsList, selectedRequest, borrowerUserId, assignedLabIds, issuing, continuingRequest, handedOverAssets, navigate]);
 
   // Step 1: Handle scanning borrower's university ID card
   const handleScanBorrower = async (code) => {
@@ -133,6 +143,11 @@ export const IssueEquipmentPage = () => {
       }
     }
 
+    if (handedOverAssets.includes(cleanQR)) {
+      setScanError(`Asset ${cleanQR} was already issued. Scan a remaining reserved asset.`);
+      return;
+    }
+
     if (!selectedRequest) {
       setScanError('Please select a request first');
       return;
@@ -191,47 +206,46 @@ export const IssueEquipmentPage = () => {
 
   // Confirm Handover
   const handleConfirmIssue = async () => {
-    if (!selectedRequest || !scannedUnit || issuing) return;
+    if (!selectedRequest || !scannedUnit || issueLock.current) return;
+    const walkIn = selectedRequest === 'WALKIN';
+    if (walkIn && !dueDate) {
+      setScanError('Choose a return due date before completing the handover.');
+      return;
+    }
+
+    issueLock.current = true;
     setIssuing(true);
-
+    setScanError('');
     try {
-      if (selectedRequest === 'WALKIN') {
-        // Dedicated walk-in endpoint
-        await apiClient.post('/borrowing/walk-in', {
-          asset_id: scannedUnit.assetId,
-          borrower_id: borrowerUserId,
-          due_date: new Date(dueDate).toISOString()
-        });
-        await refreshData();
-        // Fallback simple alert since toast is not available
-        alert(`Successfully issued unit ${scannedUnit.assetId} to borrower`);
-      } else {
-        // Standard issue flow
-        await issueEquipmentAction({
-          requestId: selectedRequest.id,
-          equipmentId: selectedRequest.equipmentId,
-          equipmentName: selectedRequest.equipmentName,
-          unitAssetId: scannedUnit.assetId,
-          borrowerName: selectedRequest.requesterName,
-          borrowerId: selectedRequest.requesterId,
-          borrowerRole: selectedRequest.requesterRole || 'student',
-          labId: selectedRequest.labId,
-          labName: selectedRequest.labName,
-          dueDate: dueDate || selectedRequest.requiredUntil
-        });
-      }
+      await issueEquipmentAction({
+        requestId: walkIn ? null : selectedRequest.id,
+        unitAssetId: scannedUnit.assetId,
+        equipmentName: scannedUnit.modelName || selectedRequest.equipmentName,
+        borrowerId: borrowerUserId,
+        borrowerName: walkIn ? borrowerId : selectedRequest.requesterName,
+        labName: labsList.find(lab => lab.id === scannedUnit.labId)?.name,
+        dueDate
+      });
 
-      if (selectedRequest !== 'WALKIN' && selectedRequest.items?.length) { setScannedUnit(null); setStep(2); } else navigate('/transactions');
+      const completedAssets = [...handedOverAssets, scannedUnit.assetId];
+      if (!walkIn && remainingIssueAssets(selectedRequest, assignedLabIds, completedAssets).length) {
+        setHandedOverAssets(completedAssets);
+        setScannedUnit(null);
+        setStep(2);
+      } else {
+        navigate('/transactions', { replace: true });
+      }
     } catch (error) {
-      console.error('Issue equipment failed:', error);
-      setScanError('Failed to issue equipment: ' + (error.response?.data?.detail || error.message));
-      setScannedUnit(null);
-      setStep(2);
-    } finally { setIssuing(false); }
+      setScanError(cartError(error));
+    } finally {
+      issueLock.current = false;
+      setIssuing(false);
+    }
   };
 
   const resetFlow = () => {
     setStep(1);
+    setHandedOverAssets([]);
     setBorrowerId('');
     setBorrowerUserId(null);
     setBorrowerApprovedRequests([]);
@@ -312,7 +326,17 @@ export const IssueEquipmentPage = () => {
             </button>
           </div>
 
-          <div className="portal-card" style={{ marginBottom: '1.25rem' }}>
+          {continuingRequest && (
+            <div className="portal-card" role="status">
+              <strong>{handedOverAssets.length} {handedOverAssets.length === 1 ? 'asset' : 'assets'} issued.</strong>
+              <p>Scan the next reserved asset for request #{selectedRequest.id}.</p>
+              <p>Remaining in your labs: {remainingIssueAssets(selectedRequest, assignedLabIds, handedOverAssets).join(', ')}</p>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => navigate('/transactions', { replace: true })}>
+                View transactions
+              </button>
+            </div>
+          )}
+          {!continuingRequest && <div className="portal-card" style={{ marginBottom: '1.25rem' }}>
             <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.75rem' }}>
               1. Select Request Type:
             </h4>
@@ -374,7 +398,7 @@ export const IssueEquipmentPage = () => {
                 </div>
               </div>
             </div>
-          </div>
+          </div>}
 
           {/* QR Code Scanner for the Equipment Unit */}
           {selectedRequest && (
@@ -447,11 +471,12 @@ export const IssueEquipmentPage = () => {
             </small>
           </div>
 
+          {scanError && <p role="alert" style={{ color: 'var(--color-danger)' }}>{scanError}</p>}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1.5rem' }}>
             <button className="btn btn-primary" disabled={issuing} onClick={handleConfirmIssue} style={{ flex: 1 }}>
-              <CheckCircle2 size={16} /> Complete Physical Handover
+              <CheckCircle2 size={16} /> {issuing ? 'Recording handover…' : 'Complete Physical Handover'}
             </button>
-            <button className="btn btn-secondary" onClick={() => setStep(2)}>
+            <button className="btn btn-secondary" disabled={issuing} onClick={() => setStep(2)}>
               Back
             </button>
           </div>

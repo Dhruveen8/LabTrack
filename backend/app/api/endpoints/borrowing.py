@@ -495,8 +495,7 @@ async def checkout_equipment(
     )
 
     db.add(transaction)
-    await db.commit()
-    await db.refresh(transaction)
+    await db.flush()
 
     await create_notification(
         db=db,
@@ -772,8 +771,7 @@ async def walk_in_issue(
         db.add(transaction)
         unit.status = UnitStatusEnum.ISSUED
 
-        await db.commit()
-        await db.refresh(transaction)
+        await db.flush()
 
         await create_notification(
             db=db,
