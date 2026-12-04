@@ -17,3 +17,9 @@ export const requestHasStage = (request, stage, labs) => request.items?.length
 export const matchingRequestItem = (request, unit) => request.items?.find(item =>
   item.model_id === unit.model_id && item.lab_id === unit.lab_id &&
   item.status === 'APPROVED' && item.reserved_asset_ids.includes(unit.asset_id));
+
+export const remainingIssueAssets = (request, labs, handedOverAssets) =>
+  (request.items || [])
+    .filter(item => item.status === 'APPROVED' && labs.includes(item.lab_id))
+    .flatMap(item => item.reserved_asset_ids || [])
+    .filter(assetId => !handedOverAssets.includes(assetId));

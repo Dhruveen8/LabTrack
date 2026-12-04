@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cartFingerprint, cartError, requestHasLab, requestHasStage, matchingRequestItem } from '../src/utils/cart.js';
+import { cartFingerprint, cartError, requestHasLab, requestHasStage, matchingRequestItem, remainingIssueAssets } from '../src/utils/cart.js';
 import { validateIssueLab } from '../src/utils/issueValidation.js';
 
 const request = { labId: 11, status: 'Pending', items: [
@@ -35,4 +35,17 @@ test('stock or quantity changes invalidate a final cart review', () => {
 test('structured stock and validation errors produce readable warnings', () => {
   assert.equal(cartError({ response: { data: { detail: { code: 'INSUFFICIENT_STOCK', message: 'Revise your cart' } } } }), 'Revise your cart');
   assert.equal(cartError({ response: { data: { detail: [{ msg: 'Quantity must be positive' }] } } }), 'Quantity must be positive');
+});
+
+test('handover continues only when another approved reservation remains in an assigned lab', () => {
+  const handoverRequest = { items: [
+    ...request.items,
+    { lab_id: 13, status: 'APPROVED', reserved_asset_ids: ['D'] },
+    { lab_id: 12, status: 'ISSUED', reserved_asset_ids: [] },
+  ] };
+
+  assert.deepEqual(remainingIssueAssets(handoverRequest, [11, 12], ['B']), ['C']);
+  assert.deepEqual(remainingIssueAssets(handoverRequest, [11, 12], ['B', 'C']), []);
+  assert.deepEqual(remainingIssueAssets(handoverRequest, [12, 13], ['B', 'C']), ['D']);
+  assert.deepEqual(remainingIssueAssets({ status: 'Approved' }, [12], ['B']), []);
 });

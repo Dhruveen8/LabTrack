@@ -330,45 +330,19 @@ export const LabTrackProvider = ({ children }) => {
 
   // Redesigned Issue Equipment Action (Single unit - Admin is excluded from single issue alerts)
   const issueEquipmentAction = async (issueData) => {
-    const { requestId, equipmentId, unitAssetId, borrowerName, borrowerId, borrowerRole, labId, labName, dueDate } = issueData;
-
-    try {
-      // 1. Call checkout endpoint — this atomically marks the unit as ISSUED,
-      //    the request as ISSUED, and creates the transaction record on the backend.
-      const txn = await transactionService.issueEquipment({
-        requestId,
-        equipmentId,
-        equipmentName: issueData.equipmentName,
-        unitAssetId,
-        borrowerName,
-        borrowerId,
-        borrowerRole,
-        labId,
-        labName,
-        dueDate
-      });
-      setTransactionsList(prev => [txn, ...prev]);
-
-      // 2. Refresh all data to sync UI with backend state
-      //    (unit status, request status, and available quantities are already updated by checkout)
-      await refreshData();
-
-      // 3. Single item checkout alert (no-op stub; backend handles notifications)
-      await notificationService.addNotification({
-        title: 'Equipment Unit Handover Completed',
-        message: `${issueData.equipmentName} (${unitAssetId}) issued to ${borrowerName}. Due: ${dueDate}.`,
-        type: 'info',
-        category: 'single_issue',
-        targetRoles: ['assistant', 'student', 'faculty']
-      });
-
-      addToast(`Successfully scanned & issued unit ${unitAssetId} to ${borrowerName}`, 'success');
-      return txn;
-    } catch (error) {
-      const detail = error.response?.data?.detail || error.message || 'Failed to issue equipment';
-      addToast(detail, 'error');
-      throw error;
-    }
+    const transaction = await transactionService.issueEquipment(issueData);
+    setTransactionsList(previous => [
+      {
+        ...transaction,
+        equipmentName: transaction.equipmentName || issueData.equipmentName,
+        borrowerName: transaction.borrowerName || issueData.borrowerName,
+        originLab: transaction.originLab || issueData.labName
+      },
+      ...previous.filter(item => item.id !== transaction.id)
+    ]);
+    addToast(`Issued ${transaction.unitAssetId}. Handover complete.`, 'success');
+    void refreshData();
+    return transaction;
   };
 
   // Return Equipment Action (Single return - Assistant & Borrower only)
