@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { PageHeader } from '../../components/common/PageHeader';
+import { LoadingSkeleton } from '../../components/common/LoadingSkeleton';
 import { procurementService } from '../../services/procurementService';
 import { BrainCircuit, Sparkles, ShoppingBag } from 'lucide-react';
 import { useToast } from '../../context/hooks';
@@ -42,13 +43,13 @@ export const SmartProcurementPage = () => {
       />
 
       {loading ? (
-        <div style={{ padding: '2rem' }}>Analyzing inventory trends and pending requests...</div>
+        <LoadingSkeleton label="Analyzing inventory trends and pending requests" />
       ) : recommendations.length === 0 ? (
         <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
           No procurement suggestions at this time. Current inventory levels are sufficient.
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '1.25rem' }}>
           {recommendations.map(item => (
             <div key={item.id} className="portal-card" style={{ borderLeft: '4px solid #1e40af' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.75rem' }}>

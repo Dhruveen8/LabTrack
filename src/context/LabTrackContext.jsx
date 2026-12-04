@@ -1,5 +1,5 @@
 import { useAuth, useToast } from './hooks';
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { departmentService } from '../services/departmentService';
 import { equipmentService } from '../services/equipmentService';
 import { labService } from '../services/labService';
@@ -32,13 +32,15 @@ export const LabTrackProvider = ({ children }) => {
     transferAlerts: true,
     allowSelfRenewal: true
   });
-  const [loading, setLoading] = useState(true);
+  const [loadedUserId, setLoadedUserId] = useState(null);
+  const refreshVersion = useRef(0);
 
   const { isAuthenticated, user: currentUser } = useAuth();
 
   // FIX: Clear all cached state on logout to prevent stale data leaking across sessions
   useEffect(() => {
     if (!isAuthenticated) {
+      setLoadedUserId(null);
       setDepartmentsList([]);
       setEquipmentList([]);
       setLabsList([]);
@@ -52,10 +54,8 @@ export const LabTrackProvider = ({ children }) => {
   }, [isAuthenticated]);
 
   const refreshData = useCallback(async () => {
-    if (!isAuthenticated) {
-      setLoading(false);
-      return;
-    }
+    if (!isAuthenticated) return;
+    const version = ++refreshVersion.current;
     try {
       const [depts, eq, labs, reqs, trfs, txns, notifs, users, settings, labAssignments] = await Promise.all([
         departmentService.getAll(),
@@ -69,6 +69,7 @@ export const LabTrackProvider = ({ children }) => {
         settingsService.get(),
         labService.getAssignments()
       ]);
+      if (version !== refreshVersion.current) return;
 
       // Enrich requests with user/equipment/lab names for the UI
       const enrichedReqs = reqs.map(req => {
@@ -132,12 +133,13 @@ export const LabTrackProvider = ({ children }) => {
     } catch (err) {
       console.error('Error loading data:', err);
     } finally {
-      setLoading(false);
+      if (version === refreshVersion.current) setLoadedUserId(currentUser.id);
     }
   }, [isAuthenticated, currentUser]);
 
   useEffect(() => {
     refreshData();
+    return () => { refreshVersion.current += 1; };
   }, [isAuthenticated, refreshData]);
 
   // System Settings (Admin can modify borrowing limits)
@@ -534,7 +536,7 @@ export const LabTrackProvider = ({ children }) => {
         usersList,
         labAssignments,
         systemSettings,
-        loading,
+        loading: isAuthenticated && loadedUserId !== currentUser.id,
         refreshData,
         updateSystemSettingsAction,
         addUser,

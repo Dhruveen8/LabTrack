@@ -107,7 +107,7 @@ export const ReturnEquipmentPage = () => {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', backgroundColor: '#f8fafc', padding: '1rem', borderRadius: '6px', marginBottom: '1.25rem' }}>
+          <div className="responsive-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1rem', backgroundColor: '#f8fafc', padding: '1rem', borderRadius: '6px', marginBottom: '1.25rem' }}>
             <div>
               <div style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: 600 }}>EQUIPMENT MODEL</div>
               <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#0f172a' }}>{selectedTxn.equipmentName}</div>
@@ -158,7 +158,7 @@ export const ReturnEquipmentPage = () => {
             />
           </div>
 
-          <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1.5rem' }}>
             <button className="btn btn-primary" onClick={handleConfirmReturn} style={{ flex: 1 }}>
               <CheckCircle2 size={16} /> Confirm Return & Restore Unit to Stock
             </button>

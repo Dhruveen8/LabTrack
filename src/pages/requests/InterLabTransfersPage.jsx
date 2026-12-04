@@ -24,7 +24,7 @@ export const InterLabTransfersPage = () => {
     {
       header: 'Actions',
       cell: (row) => (
-        <div style={{ display: 'flex', gap: '0.35rem' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
           {user?.role === 'admin' && row.status === 'Pending' && (
             <>
               <button className="btn btn-primary btn-sm" onClick={() => updateTransferStatusAction(row.id, 'Approved')}>

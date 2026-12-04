@@ -6,14 +6,21 @@ import { StatusBadge } from '../../components/common/StatusBadge';
 import { QRPrintSheet } from '../../components/scanner/QRPrintSheet';
 import { ConfirmationModal } from '../../components/common/ConfirmationModal';
 import { filterEquipmentByLabs } from '../../utils/equipmentInventory';
-import { Link } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import { Plus, Upload, Eye, Trash2, Printer, Layers, QrCode } from 'lucide-react';
 
 export const EquipmentListPage = () => {
   const { user } = useAuth();
   const { equipmentList, labsList, deleteEquipment } = useLabTrack();
 
-  const [selectedLabId, setSelectedLabId] = useState('ALL');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedLabId = searchParams.get('lab') || 'ALL';
+  const setSelectedLabId = (labId) => {
+    const params = new URLSearchParams(searchParams);
+    if (labId === 'ALL') params.delete('lab');
+    else params.set('lab', labId);
+    setSearchParams(params);
+  };
   const [viewMode, setViewMode] = useState('MODELS'); // 'MODELS' | 'UNITS'
   const [showPrintSheet, setShowPrintSheet] = useState(false);
   const [printUnits, setPrintUnits] = useState([]);
@@ -102,7 +109,7 @@ export const EquipmentListPage = () => {
     {
       header: 'Actions',
       cell: (row) => (
-        <div style={{ display: 'flex', gap: '0.35rem' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
           <Link to={`/equipment/${row.id}`} className="btn btn-secondary btn-sm" title="View Details & Units">
             <Eye size={13} /> View
           </Link>
@@ -147,7 +154,7 @@ export const EquipmentListPage = () => {
     {
       header: 'Actions',
       cell: (row) => (
-        <div style={{ display: 'flex', gap: '0.35rem' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
           <Link to={`/equipment/${row.assetId}`} className="btn btn-secondary btn-icon" aria-label={`View ${row.assetId}`}>
             <Eye size={13} />
           </Link>
@@ -202,7 +209,7 @@ export const EquipmentListPage = () => {
           </select>
         </div>
 
-        <div style={{ display: 'flex', gap: '4px', backgroundColor: '#e2e8f0', padding: '3px', borderRadius: '6px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', backgroundColor: '#e2e8f0', padding: '3px', borderRadius: '6px' }}>
           <button
             className={`btn btn-sm ${viewMode === 'MODELS' ? 'btn-primary' : 'btn-secondary'}`}
             onClick={() => setViewMode('MODELS')}

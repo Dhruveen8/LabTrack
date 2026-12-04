@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ShoppingCart, Trash2, RefreshCw, CheckCircle } from 'lucide-react';
 import { PageHeader } from '../../components/common/PageHeader';
+import { LoadingSkeleton } from '../../components/common/LoadingSkeleton';
 import { useCart, useLabTrack, useToast, useAuth } from '../../context/hooks';
 import { cartService } from '../../services/cartService';
 import { cartError, cartFingerprint } from '../../utils/cart';
@@ -106,7 +107,7 @@ export const CartPage = () => {
       <button className="btn btn-primary" disabled={!modelId || !Number.isInteger(addQty) || addQty < 1 || addQty > 500 || busy || submitting || !!pending}
         onClick={() => run(() => { const model = equipmentList.find(item => item.id === Number(modelId)); return add(model.id, model.labId, addQty); })}>Add to cart</button>
     </div>
-    {checking && !cart.items.length && <p role="status">Loading current inventory…</p>}
+    {checking && !cart.items.length && <LoadingSkeleton label="Loading current inventory" />}
     {!checking && !cart.items.length && <div className="portal-card">Your cart is empty. Add equipment above or browse the catalog.</div>}
     {cart.items.map(item => <div className={`portal-card cart-item ${item.insufficient ? 'cart-item-warning' : ''}`} key={`${item.model_id}-${item.lab_id}`}>
       <div><h3>{item.equipment_name}</h3><p>{item.lab_name}</p><strong>Available stock: {item.available_quantity}</strong>

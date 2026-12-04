@@ -123,7 +123,7 @@ export const UserManagementPage = () => {
     {
       header: 'Status',
       cell: (row) => (
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
           <StatusBadge status={row.accountStatus} />
           {row.accountStatus === 'PENDING' && (
             <button
@@ -151,7 +151,7 @@ export const UserManagementPage = () => {
         title={showStudents ? 'Student Directory' : 'Faculty & Lab Assistant Administration'}
         subtitle="Register and manage Lab Assistants, Faculty members, and Student portal accounts"
         actions={
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
             <button className="btn btn-primary" onClick={() => setShowAddUserModal(true)}>
               <UserPlus size={14} /> Register New User
             </button>
@@ -186,7 +186,7 @@ export const UserManagementPage = () => {
 
       {/* Admin Modal: Register New User */}
       {showAddUserModal && (
-        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(15, 23, 42, 0.6)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem', overflowY: 'auto' }}>
+        <div className="portal-form-overlay" style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(15, 23, 42, 0.6)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem', overflowY: 'auto' }}>
           <div className="portal-card" style={{ width: '100%', maxWidth: '650px', margin: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', paddingBottom: '0.5rem', borderBottom: '1px solid #e2e8f0' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -201,7 +201,7 @@ export const UserManagementPage = () => {
             </div>
 
             <form onSubmit={handleCreateUser}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="responsive-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1rem' }}>
                 <div className="form-group">
                   <label className="form-label">Full Name</label>
                   <input
@@ -227,7 +227,7 @@ export const UserManagementPage = () => {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="responsive-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1rem' }}>
                 <div className="form-group">
                   <label className="form-label">University ID Number</label>
                   <input
@@ -255,7 +255,7 @@ export const UserManagementPage = () => {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="responsive-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1rem' }}>
                 <div className="form-group">
                   <label className="form-label">Department</label>
                   <select
@@ -291,7 +291,7 @@ export const UserManagementPage = () => {
                     Select the laboratories this Lab Assistant will be responsible for overseeing and approving requests for:
                   </p>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                  <div className="responsive-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '0.5rem' }}>
                     {labsList.filter(lab => lab.department_id === Number(newUserData.departmentId)).map(lab => {
                       const isChecked = (newUserData.assignedLabIds || []).includes(lab.id);
                       return (
@@ -325,7 +325,7 @@ export const UserManagementPage = () => {
                 </div>
               )}
 
-              <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.25rem' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1.25rem' }}>
                 <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>
                   <UserPlus size={16} /> Create User Account
                 </button>

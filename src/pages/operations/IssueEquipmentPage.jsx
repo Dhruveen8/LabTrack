@@ -249,7 +249,7 @@ export const IssueEquipmentPage = () => {
       />
 
       {/* Step Indicators */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
+      <div className="responsive-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)', gap: '1rem', marginBottom: '1.5rem' }}>
         <div className="portal-card" style={{ backgroundColor: step === 1 ? '#eff6ff' : '#ffffff', borderColor: step === 1 ? '#3b82f6' : '#e2e8f0', marginBottom: 0, padding: '1rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ backgroundColor: step >= 1 ? '#1e40af' : '#94a3b8', color: '#fff', width: '22px', height: '22px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 700 }}>1</span>
@@ -412,7 +412,7 @@ export const IssueEquipmentPage = () => {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', backgroundColor: '#f8fafc', padding: '1rem', borderRadius: '6px', marginBottom: '1.25rem' }}>
+          <div className="responsive-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1rem', backgroundColor: '#f8fafc', padding: '1rem', borderRadius: '6px', marginBottom: '1.25rem' }}>
             <div>
               <div style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: 600 }}>BORROWER</div>
               <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#0f172a' }}>{selectedRequest === 'WALKIN' ? borrowerId : selectedRequest.requesterName}</div>
@@ -447,7 +447,7 @@ export const IssueEquipmentPage = () => {
             </small>
           </div>
 
-          <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1.5rem' }}>
             <button className="btn btn-primary" disabled={issuing} onClick={handleConfirmIssue} style={{ flex: 1 }}>
               <CheckCircle2 size={16} /> Complete Physical Handover
             </button>

@@ -61,7 +61,7 @@ export const SettingsPage = () => {
               Define the maximum allowable duration (in calendar days) that students and faculty can checkout equipment per single reservation.
             </p>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem' }}>
+            <div className="responsive-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1.25rem' }}>
               <div className="form-group">
                 <label className="form-label" style={{ fontWeight: 600 }}>
                   Student Max Borrowing Limit (Days)

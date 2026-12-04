@@ -64,7 +64,7 @@ export const StudentDashboard = () => {
       </div>
 
       {/* Student KPI Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
         <StatCard title="Currently Borrowed" value={myActiveBorrowings.length} icon={BookOpen} color="blue" />
         <StatCard title="Pending Requests" value={pendingRequests.length} icon={Clock} color="amber" />
         {/* FIX: Real due-soon count, not hardcoded "1" */}

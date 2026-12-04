@@ -1,4 +1,5 @@
 import { useLabTrack, useAuth } from '../../context/hooks';
+import { cartError } from '../../utils/cart';
 import { formatDate } from '../../utils/dateFormat';
 import React, { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
@@ -13,8 +14,8 @@ export const ExtendRequestPage = () => {
 
   // FIX: useParams() returns strings but transaction IDs are numbers \u2014 coerce before comparing
   const txnIdNum = Number(transactionId);
-  const txn = transactionsList.find(t => t.id === txnIdNum || t.unitAssetId === transactionId) || transactionsList[0];
-  const linkedReq = requestsList.find(r => r.id === txn?.requestId || (r.equipmentId === txn?.equipmentId && r.requesterId === txn?.borrowerId));
+  const txn = transactionsList.find(t => t.id === txnIdNum || t.unitAssetId === transactionId);
+  const linkedReq = requestsList.find(r => r.id === txn?.requestId);
 
   const userRole = user?.role || txn?.borrowerType || 'student';
   const isFaculty = userRole === 'faculty';
@@ -29,10 +30,11 @@ export const ExtendRequestPage = () => {
 
   const currentDueStr = txn?.dueDate || new Date().toISOString().split('T')[0];
   const [newDueDate, setNewDueDate] = useState(maxAllowedEndDate);
-  const [reason, setReason] = useState('Requires additional experimentation time for project milestones');
+  const [reason, setReason] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  if (!txn) {
+  if (!txn || !txn.requestId) {
     return (
       <div className="portal-card">
         <p>Transaction not found.</p>
@@ -43,6 +45,7 @@ export const ExtendRequestPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setErrorMsg('');
 
     const newDueObj = new Date(newDueDate);
@@ -58,9 +61,20 @@ export const ExtendRequestPage = () => {
       return;
     }
 
-    const reqId = linkedReq?.id || txn.requestId || `REQ-${txn.id}`;
-    await requestExtensionAction(reqId, txn.id, newDueDate, reason);
-    navigate('/requests');
+    if (!reason.trim()) {
+      setErrorMsg('Enter a reason for the extension.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await requestExtensionAction(linkedReq?.id || txn.requestId, txn.id, newDueDate, reason.trim());
+      navigate('/requests');
+    } catch (error) {
+      setErrorMsg(cartError(error));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -85,14 +99,14 @@ export const ExtendRequestPage = () => {
         </div>
 
         {errorMsg && (
-          <div className="portal-card" style={{ backgroundColor: '#fef2f2', borderColor: '#fecaca', color: '#b91c1c', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div role="alert" className="portal-card" style={{ backgroundColor: '#fef2f2', borderColor: '#fecaca', color: '#b91c1c', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <AlertCircle size={18} />
             <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{errorMsg}</span>
           </div>
         )}
 
         {/* Current Transaction Summary */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', backgroundColor: '#f8fafc', padding: '1rem', borderRadius: '6px', marginBottom: '1.25rem' }}>
+        <div className="responsive-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1rem', backgroundColor: '#f8fafc', padding: '1rem', borderRadius: '6px', marginBottom: '1.25rem' }}>
           <div>
             <div style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: 600 }}>EQUIPMENT NAME</div>
             <div style={{ fontSize: '1rem', fontWeight: 700, color: '#0f172a' }}>{txn.equipmentName}</div>
@@ -147,8 +161,8 @@ export const ExtendRequestPage = () => {
             />
           </div>
 
-          <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem' }}>
-            <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1.5rem' }}>
+            <button type="submit" className="btn btn-primary" disabled={submitting} style={{ flex: 1 }}>
               <RefreshCw size={16} /> Submit Extension Request to Lab Assistant
             </button>
             <button type="button" className="btn btn-secondary" onClick={() => navigate('/transactions')}>

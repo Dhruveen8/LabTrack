@@ -1,8 +1,9 @@
 import { useAuth, useLabTrack, useCart } from '../context/hooks';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import './MainLayout.css';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { NotificationPanel } from '../components/notification/NotificationPanel';
+import { SupportContacts } from '../components/common/SupportContacts';
 import { Breadcrumb } from '../components/common/Breadcrumb';
 import {
   LayoutDashboard,
@@ -37,8 +38,20 @@ export const MainLayout = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [showNotifications, setShowNotifications] = useState(false);
+  const [menuLocation, setMenuLocation] = useState(null);
+  const [notificationLocation, setNotificationLocation] = useState(null);
+  const menuToggle = useRef(null);
+  const mobileMenuOpen = menuLocation === location;
+  const showNotifications = notificationLocation === location;
+
+  const closeOnEscape = (event) => {
+    if (event.key !== 'Escape') return;
+    if (mobileMenuOpen) {
+      setMenuLocation(null);
+      menuToggle.current?.focus();
+    }
+    setNotificationLocation(null);
+  };
 
   const role = user?.role || 'student';
   const roleNotifications = notificationsList.filter(n => {
@@ -124,7 +137,7 @@ export const MainLayout = ({ children }) => {
   const navItems = getNavItems();
 
   return (
-    <div className="app-container">
+    <div className="app-container" onKeyDown={closeOnEscape}>
       {/* OFFICIAL UNIVERSITY TOP HEADER */}
       <header
         style={{
@@ -164,20 +177,23 @@ export const MainLayout = ({ children }) => {
           }}
         >
           {/* Left Brand / Logo */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <div className="portal-header-brand-group">
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              type="button"
+              ref={menuToggle}
+              onClick={() => {
+                setMenuLocation(mobileMenuOpen ? null : location);
+                setNotificationLocation(null);
+              }}
               aria-label="Toggle navigation"
               aria-expanded={mobileMenuOpen}
-              style={{
-                display: 'none'
-              }}
+              aria-controls="portal-navigation"
               className="btn btn-inverse btn-icon mobile-toggle-btn"
             >
               {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
 
-            <Link to="/" aria-label="LabTrack home" className="header-brand">
+            <Link to="/" aria-label="LabTrack home" className="header-brand" onClick={() => setMenuLocation(null)}>
               <img src="/labtrack-chip.svg" alt="" width="44" height="44" className="header-brand-icon" />
               <div>
                 <div className="header-brand-name">
@@ -194,13 +210,16 @@ export const MainLayout = ({ children }) => {
           <div className="portal-header-controls" style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
             {role === 'student' && <Link to="/cart" style={{ color: '#fff', display: 'flex', alignItems: 'center', gap: '6px' }} aria-label={`Equipment cart, ${cart.count} units`}><ShoppingCart size={20} /><span>{cart.count}</span></Link>}
             {/* Notification Bell */}
-            <div style={{ position: 'relative' }}>
+            <div className="portal-notification-anchor">
               <button
                 type="button"
                 className="btn btn-inverse btn-icon"
                 aria-label="Notifications"
                 aria-expanded={showNotifications}
-                onClick={() => setShowNotifications(!showNotifications)}
+                onClick={() => {
+                  setNotificationLocation(showNotifications ? null : location);
+                  setMenuLocation(null);
+                }}
                 style={{
                   position: 'relative'
                 }}
@@ -230,12 +249,12 @@ export const MainLayout = ({ children }) => {
               </button>
 
               {showNotifications && (
-                <NotificationPanel onClose={() => setShowNotifications(false)} />
+                <NotificationPanel onClose={() => setNotificationLocation(null)} />
               )}
             </div>
 
             {/* User Profile Tag */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', paddingLeft: '1rem', borderLeft: '1px solid rgba(255,255,255,0.2)' }}>
+            <div className="portal-account-controls">
               <div className="portal-profile-label" style={{ textAlign: 'right' }}>
                 <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#ffffff' }}>
                   {user?.name || 'Portal User'}
@@ -275,10 +294,7 @@ export const MainLayout = ({ children }) => {
           className={`portal-sidebar ${mobileMenuOpen ? 'is-open' : ''}`}
         >
           <div>
-            <div style={{ padding: '0 1.25rem 0.75rem', fontSize: '0.7rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              MAIN NAVIGATION
-            </div>
-            <nav style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+            <nav id="portal-navigation" aria-label="Main navigation" style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = location.pathname === item.path;
@@ -287,7 +303,8 @@ export const MainLayout = ({ children }) => {
                   <Link
                     key={item.path}
                     to={item.path}
-                    onClick={() => setMobileMenuOpen(false)}
+                    onClick={() => setMenuLocation(null)}
+                    aria-current={isActive ? 'page' : undefined}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
@@ -329,13 +346,12 @@ export const MainLayout = ({ children }) => {
           {/* Institutional Footer Widget */}
           <div style={{ padding: '1rem 1.25rem', borderTop: '1px solid #e2e8f0', fontSize: '0.75rem', color: '#64748b' }}>
             <div style={{ fontWeight: 600, color: '#0f172a' }}>LabTrack Portal v2.4</div>
-            <div>University IT Support Line</div>
-            <div style={{ color: '#1e40af', marginTop: '2px' }}>support@university.edu</div>
+            <SupportContacts />
           </div>
         </aside>
 
         {/* MAIN CONTENT AREA */}
-        <main className="portal-main-content" style={{ flex: 1, padding: '1.5rem 2rem', backgroundColor: '#f8fafc', overflowX: 'hidden' }}>
+        <main className="portal-main-content" style={{ flex: 1, padding: '1.5rem 2rem', backgroundColor: '#f8fafc' }}>
           <Breadcrumb />
           {children}
         </main>

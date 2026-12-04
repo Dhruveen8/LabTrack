@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { authService } from '../services/authService';
+import { LoadingSkeleton } from '../components/common/LoadingSkeleton';
 
 import { AuthContext } from './contextDefinitions';
 
@@ -71,7 +72,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   if (loading) {
-    return <div className="flex h-screen items-center justify-center">Loading...</div>;
+    return <main className="standalone-panel"><LoadingSkeleton label="Checking your session" /></main>;
   }
 
   return (

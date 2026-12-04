@@ -120,7 +120,7 @@ export const LabsListPage = () => {
       </div>
 
       {/* Labs Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '1.25rem' }}>
         {filteredLabs.map(lab => {
           const isUserAssigned = user?.assignedLabIds?.includes(lab.id);
           const dept = departmentsList.find(d => d.id === (lab.department_id || lab.departmentId));
@@ -176,7 +176,7 @@ export const LabsListPage = () => {
                   {lab.description}
                 </p>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', backgroundColor: '#f8fafc', padding: '0.75rem', borderRadius: '6px', fontSize: '0.8rem' }}>
+                <div className="responsive-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '0.5rem', backgroundColor: '#f8fafc', padding: '0.75rem', borderRadius: '6px', fontSize: '0.8rem' }}>
                   <div>Total Equipment: <strong>{lab.totalEquipment}</strong></div>
                   <div>Available: <strong style={{ color: '#15803d' }}>{lab.available}</strong></div>
                   <div>Borrowed: <strong style={{ color: '#1e40af' }}>{lab.borrowed}</strong></div>
@@ -184,8 +184,8 @@ export const LabsListPage = () => {
                 </div>
               </div>
 
-              <div style={{ marginTop: '1rem', borderTop: '1px solid #e2e8f0', paddingTop: '0.75rem', display: 'flex', gap: '0.5rem' }}>
-                <Link to={`/equipment?lab=${lab.id}`} className="btn btn-secondary btn-sm" style={{ flex: 1 }}>
+              <div style={{ marginTop: '1rem', borderTop: '1px solid #e2e8f0', paddingTop: '0.75rem', display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <Link to={`${['admin', 'assistant'].includes(user?.role) ? '/equipment' : '/browse-equipment'}?lab=${lab.id}`} className="btn btn-secondary btn-sm" style={{ flex: 1 }}>
                   <Package size={13} /> View Inventory ({lab.totalEquipment})
                 </Link>
                 {(user?.role === 'student' || user?.role === 'faculty') && (
@@ -201,7 +201,7 @@ export const LabsListPage = () => {
 
       {/* Admin Modal: Create Laboratory */}
       {showAddLabModal && (
-        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(15, 23, 42, 0.6)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
+        <div className="portal-form-overlay" style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(15, 23, 42, 0.6)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
           <div className="portal-card" style={{ width: '100%', maxWidth: '600px', margin: 0 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
               <h3 style={{ fontSize: '1.15rem', fontWeight: 700, margin: 0 }}>Register New Department Laboratory</h3>
@@ -226,7 +226,7 @@ export const LabsListPage = () => {
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="responsive-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1rem' }}>
                 <div className="form-group">
                   <label className="form-label">Parent Department</label>
                   <select
@@ -278,7 +278,7 @@ export const LabsListPage = () => {
                 />
               </div>
 
-              <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.25rem' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1.25rem' }}>
                 <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>
                   Create Laboratory
                 </button>
@@ -293,7 +293,7 @@ export const LabsListPage = () => {
 
       {/* Admin Modal: Assign Assistant */}
       {showAssignModal && targetLab && (
-        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(15, 23, 42, 0.6)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
+        <div className="portal-form-overlay" style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(15, 23, 42, 0.6)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
           <div className="portal-card" style={{ width: '100%', maxWidth: '500px', margin: 0 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
               <h3 style={{ fontSize: '1.15rem', fontWeight: 700, margin: 0 }}>Assign Lab Assistant</h3>
@@ -326,7 +326,7 @@ export const LabsListPage = () => {
                 </small>
               </div>
 
-              <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.25rem' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1.25rem' }}>
                 <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>
                   Confirm Assignment
                 </button>

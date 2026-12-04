@@ -1,4 +1,4 @@
-import { useLabTrack, useAuth } from '../../context/hooks';
+import { useLabTrack, useAuth, useToast } from '../../context/hooks';
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { PageHeader } from '../../components/common/PageHeader';
 import { DataTable } from '../../components/common/DataTable';
@@ -8,6 +8,7 @@ import * as XLSX from 'xlsx';
 
 export const BulkImportPage = () => {
   const { user } = useAuth();
+  const { addToast } = useToast();
   const { labsList, bulkImportExcelEquipment } = useLabTrack();
   const fileInputRef = useRef(null);
 
@@ -63,7 +64,7 @@ export const BulkImportPage = () => {
       });
       setPreviewData(parsed);
     } catch (e) {
-      alert('Error parsing Excel file: ' + e.message);
+      addToast('Unable to read the spreadsheet: ' + e.message, 'error');
     }
   };
 
@@ -93,7 +94,7 @@ export const BulkImportPage = () => {
   const handleImport = async () => {
     if (importLock.current || !targetLabId) return;
     const validItems = previewData.filter(i => i.valid);
-    if (validItems.length === 0) return alert('No valid records to import');
+    if (validItems.length === 0) return addToast('No valid records to import.', 'error');
 
     importLock.current = true;
     setIsImporting(true);
@@ -101,6 +102,7 @@ export const BulkImportPage = () => {
       const response = await bulkImportExcelEquipment(validItems, Number(targetLabId));
       setPreviewData([]);
       setSelectedFile(null);
+      addToast(`Imported ${validItems.length} spreadsheet records.`, 'success');
       if (fileInputRef.current) fileInputRef.current.value = '';
 
       if (response && response.units) {
@@ -121,7 +123,7 @@ export const BulkImportPage = () => {
       } else if (e.message) {
         errMsg = e.message;
       }
-      alert(`Error: ${errMsg}`);
+      addToast(errMsg, 'error');
     } finally {
       importLock.current = false;
       setIsImporting(false);
@@ -247,7 +249,7 @@ export const BulkImportPage = () => {
 
             <DataTable columns={columns} data={previewData} />
 
-            <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.25rem' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1.25rem' }}>
               <button
                 className="btn btn-primary"
                 onClick={handleImport}

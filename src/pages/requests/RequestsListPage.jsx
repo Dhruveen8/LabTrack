@@ -202,17 +202,21 @@ export const RequestsListPage = () => {
 
           {/* Quick link to counter if approved */}
           {isAssistant && requestHasStage(row, 'APPROVED', assignedLabIds) && (
-            <Link to="/issue-equipment" className="btn btn-secondary">
+            <Link to={`/issue-equipment?autoRequestId=${row.id}`} className="btn btn-secondary">
               <QrCode size={16} aria-hidden="true" /> Go to Counter
             </Link>
           )}
 
           {/* Borrower action: request extension if already issued */}
-          {(user?.role === 'student' || user?.role === 'faculty') && row.status === 'Issued' && row.kind !== 'QUICK_BORROW' && (
-            <Link to={`/extend-request/${row.id}`} className="btn btn-secondary">
+          {(user?.role === 'student' || user?.role === 'faculty') && row.status === 'Issued' && row.kind !== 'QUICK_BORROW' && transactionsList.filter(transaction =>
+            transaction.requestId === row.id &&
+            transaction.borrowerId === user.id &&
+            ['Issued', 'Overdue'].includes(transaction.status)
+          ).slice(0, 1).map(transaction => (
+            <Link key={transaction.id} to={`/extend-request/${transaction.id}`} className="btn btn-secondary">
               <RefreshCw size={16} aria-hidden="true" /> Request Extension
             </Link>
-          )}
+          ))}
         </div>
       )
     }

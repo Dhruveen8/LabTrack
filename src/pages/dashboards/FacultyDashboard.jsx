@@ -73,7 +73,7 @@ export const FacultyDashboard = () => {
       </div>
 
       {/* Faculty KPI Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
         <StatCard title="Approvals Pending" value={pendingApprovals} icon={ShieldCheck} color="amber" />
         <StatCard title="Active Borrowings" value={myActiveBorrowings.length} icon={BookOpen} color="blue" />
         <StatCard title="My Pending Requests" value={pendingRequests.length} icon={Clock} color="amber" />
