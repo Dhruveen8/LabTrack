@@ -1,12 +1,15 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
-import { useAuth } from './context/hooks';
+import { useAuth, useLabTrack } from './context/hooks';
 import { ToastProvider } from './context/ToastContext';
 import { CartProvider } from './context/CartContext';
 import { CartPage } from './pages/requests/CartPage';
 import { LabTrackProvider } from './context/LabTrackContext';
 import { MainLayout } from './layouts/MainLayout';
+import { LoadingSkeleton } from './components/common/LoadingSkeleton';
+import { PageMetadata } from './components/common/PageMetadata';
+import { NotFoundPage } from './pages/NotFoundPage';
 
 // Pages
 import { LoginPage } from './pages/auth/LoginPage';
@@ -44,6 +47,7 @@ import { SettingsPage } from './pages/user/SettingsPage';
 // Protected Route Wrapper with Role check
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { user, isAuthenticated } = useAuth();
+  const { loading } = useLabTrack();
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
@@ -60,7 +64,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
     }
   }
 
-  return <MainLayout>{children}</MainLayout>;
+  return <MainLayout>{loading ? <LoadingSkeleton /> : children}</MainLayout>;
 };
 
 // Root Redirect Component
@@ -83,6 +87,7 @@ export function App() {
         <CartProvider>
         <LabTrackProvider>
           <Router>
+            <PageMetadata />
             <Routes>
               {/* Public Auth Route */}
               <Route path="/login" element={<LoginPage />} />
@@ -130,7 +135,7 @@ export function App() {
               <Route path="/settings" element={<ProtectedRoute allowedRoles={['admin']}><SettingsPage /></ProtectedRoute>} />
 
               {/* Catch-all fallback */}
-              <Route path="*" element={<RootRedirect />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Router>
         </LabTrackProvider>

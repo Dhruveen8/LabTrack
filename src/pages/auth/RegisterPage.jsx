@@ -97,13 +97,15 @@ export const RegisterPage = () => {
     >
       {/* Official Top Institutional Banner */}
       <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-        <img
-          src="/labtrack-chip.svg"
-          alt=""
-          width="72"
-          height="72"
-          className="auth-brand-icon"
-        />
+        <Link to="/" aria-label="LabTrack home">
+          <img
+            src="/labtrack-chip.svg"
+            alt=""
+            width="72"
+            height="72"
+            className="auth-brand-icon"
+          />
+        </Link>
         <h1 className="auth-brand-name">LabTrack</h1>
         <p style={{ fontSize: '0.875rem', color: '#64748b', fontWeight: 500, marginTop: '0.25rem' }}>
           Smart Laboratory Equipment Management System
@@ -134,13 +136,13 @@ export const RegisterPage = () => {
           }}
         >
           <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>Account Registration</span>
-          <span style={{ fontSize: '0.75rem', color: '#bfdbfe' }}>Secure SSL 256-bit</span>
+
         </div>
 
         <div style={{ padding: '1.5rem' }}>
           <form onSubmit={handleRegisterSubmit}>
             {error && (
-              <div style={{
+              <div role="alert" style={{
                 backgroundColor: '#fef2f2',
                 border: '1px solid #fecaca',
                 color: '#991b1b',
@@ -149,12 +151,12 @@ export const RegisterPage = () => {
                 marginBottom: '1rem',
                 fontSize: '0.85rem'
               }}>
-                ⚠️ {error}
+                {error}
               </div>
             )}
 
             {success && (
-              <div style={{
+              <div role="status" style={{
                 backgroundColor: '#f0fdf4',
                 border: '1px solid #bbf7d0',
                 color: '#166534',
@@ -163,7 +165,7 @@ export const RegisterPage = () => {
                 marginBottom: '1rem',
                 fontSize: '0.85rem'
               }}>
-                ✅ {success}
+                {success}
               </div>
             )}
 
@@ -201,7 +203,7 @@ export const RegisterPage = () => {
 
             <div className="form-group" style={{ marginBottom: '1rem' }}>
               <label className="form-label">Role</label>
-              <div role="group" aria-label="Registration role" style={{ display: 'flex', gap: '0.5rem' }}>
+              <div role="group" aria-label="Registration role" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
                 {[['student', 'Student'], ['faculty', 'Faculty'], ['assistant', 'Assistant']].map(([role, label]) => (
                   <button key={role} type="button" aria-pressed={formData.role === role}
                     className={`btn ${formData.role === role ? 'btn-primary' : 'btn-secondary'}`}
@@ -247,7 +249,7 @@ export const RegisterPage = () => {
                   name="password"
                   className="form-control"
                   style={{ paddingLeft: '34px' }}
-                  placeholder="••••••••••••"
+                  autoComplete="new-password"
                   value={formData.password}
                   onChange={handleChange}
                 />
@@ -266,7 +268,7 @@ export const RegisterPage = () => {
         </div>
 
         <div style={{ padding: '0.75rem', backgroundColor: '#f8fafc', borderTop: '1px solid #e2e8f0', textAlign: 'center', fontSize: '0.75rem', color: '#64748b' }}>
-          University Information Technology Services © 2026–2027
+          University Information Technology Services
         </div>
       </div>
     </div>

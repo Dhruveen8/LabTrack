@@ -11,12 +11,15 @@ import { ArrowLeft, Printer } from 'lucide-react';
 
 export const EquipmentDetailPage = () => {
   const { id } = useParams();
-  const { equipmentList, loading, refreshData } = useLabTrack();
+  const { equipmentList, refreshData } = useLabTrack();
   const { addToast } = useToast();
   const [savingApproval, setSavingApproval] = useState(false);
   const { user } = useAuth();
   // --- NR-1: Only admin/assistant can print QR ---
   const canPrintQR = user?.role === 'admin' || user?.role === 'assistant';
+
+  const backPath = canPrintQR ? '/equipment' : '/browse-equipment';
+  const backLabel = canPrintQR ? 'Back to inventory' : 'Back to equipment catalog';
 
   const [showPrintSheet, setShowPrintSheet] = useState(false);
   const [printUnits, setPrintUnits] = useState([]);
@@ -38,23 +41,12 @@ export const EquipmentDetailPage = () => {
     }
   }
 
-  // FIX: Don't silently show a random item — show a proper not-found message
-  // Also handle the loading state (equipmentList is empty while fetching)
-
-  if (loading) {
-    return (
-      <div className="portal-card" style={{ textAlign: 'center', padding: '3rem' }}>
-        <p style={{ color: '#64748b' }}>Loading equipment data...</p>
-      </div>
-    );
-  }
-
   if (!item) {
     return (
       <div className="portal-card" style={{ textAlign: 'center', padding: '3rem' }}>
         <h3 style={{ color: '#dc2626', marginBottom: '0.5rem' }}>Equipment Not Found</h3>
         <p style={{ color: '#64748b', marginBottom: '1.5rem' }}>No equipment record matches the ID: <code>{id}</code></p>
-        <Link to="/equipment" className="btn btn-secondary">← Back to Equipment List</Link>
+        <Link to={backPath} className="btn btn-secondary"><ArrowLeft size={14} /> {backLabel}</Link>
       </div>
     );
   }
@@ -78,25 +70,25 @@ export const EquipmentDetailPage = () => {
         title={item.name}
         subtitle={`Model ID: ${item.id} | Laboratory: ${item.labName}`}
         actions={
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
             {canPrintQR && (
-              <button className="btn btn-primary" onClick={handlePrintAllQR}>
+              <button className="btn btn-primary" disabled={!units.length} onClick={handlePrintAllQR}>
                 <Printer size={14} /> Print All {units.length} QR Stickers
               </button>
             )}
-            <Link to="/equipment" className="btn btn-secondary">
-              <ArrowLeft size={14} /> Back to Equipment List
+            <Link to={backPath} className="btn btn-secondary">
+              <ArrowLeft size={14} /> {backLabel}
             </Link>
           </div>
         }
       />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1.25rem', marginBottom: '1.5rem' }}>
+      <div className="responsive-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: '1.25rem', marginBottom: '1.5rem' }}>
         <div className="portal-card">
           <div className="portal-header">
             <div className="portal-title">Hardware Specifications & Overview</div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', fontSize: '0.9rem', color: '#334155' }}>
+          <div className="responsive-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1rem', fontSize: '0.9rem', color: '#334155' }}>
             <div><strong>Equipment Model ID:</strong> {item.id}</div>
             <div><strong>Category:</strong> {item.category}</div>
             <div><strong>Location Lab:</strong> {item.labName}</div>
@@ -134,7 +126,7 @@ export const EquipmentDetailPage = () => {
             />
             <button
               className="btn btn-secondary btn-sm"
-              onClick={handlePrintAllQR}
+              disabled={!units.length} onClick={handlePrintAllQR}
               style={{ marginTop: '0.75rem' }}
             >
               <Printer size={13} /> Print Label Grid
@@ -151,36 +143,39 @@ export const EquipmentDetailPage = () => {
           </div>
         </div>
 
-        <div style={{ overflowX: 'auto' }}>
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Unit Asset ID</th>
-                <th>Physical Serial Number</th>
-                <th>Condition</th>
-                <th>Current Status</th>
-                {canPrintQR && <th>Actions</th>}
+        <div className="table-responsive">
+          <table className="portal-table portal-table-stacked" role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Unit Asset ID</th>
+                <th role="columnheader" scope="col">Physical Serial Number</th>
+                <th role="columnheader" scope="col">Condition</th>
+                <th role="columnheader" scope="col">Current Status</th>
+                {canPrintQR && <th role="columnheader" scope="col">Actions</th>}
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {units.map((unit) => {
                 const isHighlight = highlightedUnit?.assetId === unit.assetId;
                 return (
-                  <tr key={unit.assetId} style={{ backgroundColor: isHighlight ? '#eff6ff' : 'transparent' }}>
-                    <td>
+                  <tr role="row" key={unit.assetId} style={{ backgroundColor: isHighlight ? '#eff6ff' : 'transparent' }}>
+                    <td role="cell">
+                      <span className="portal-table-mobile-label" aria-hidden="true">Unit Asset ID</span>
                       <span style={{ fontWeight: 800, fontFamily: 'monospace', color: '#1e40af' }}>
                         {unit.assetId}
                       </span>
                     </td>
-                    <td>{unit.serialNumber || 'N/A'}</td>
-                    <td>{unit.condition || 'Excellent'}</td>
-                    <td>
+                    <td role="cell"><span className="portal-table-mobile-label" aria-hidden="true">Physical Serial Number</span><span>{unit.serialNumber || 'N/A'}</span></td>
+                    <td role="cell"><span className="portal-table-mobile-label" aria-hidden="true">Condition</span><span>{unit.condition || 'Excellent'}</span></td>
+                    <td role="cell">
+                      <span className="portal-table-mobile-label" aria-hidden="true">Current Status</span>
                       <span className={`badge ${unit.status === 'Available' ? 'badge-success' : 'badge-warning'}`}>
                         {unit.status}
                       </span>
                     </td>
                     {canPrintQR && (
-                      <td>
+                      <td role="cell">
+                        <span className="portal-table-mobile-label" aria-hidden="true">Actions</span>
                         <button
                           className="btn btn-secondary btn-sm"
                           onClick={() => handlePrintSingleQR(unit)}

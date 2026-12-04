@@ -42,6 +42,7 @@ export const NotificationPanel = ({ onClose }) => {
 
   return (
     <div
+      className="portal-notification-panel"
       style={{
         position: 'absolute',
         right: 0,
@@ -64,6 +65,8 @@ export const NotificationPanel = ({ onClose }) => {
           borderBottom: '1px solid #e2e8f0',
           display: 'flex',
           alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '.5rem',
           justifyContent: 'space-between',
           backgroundColor: '#f8fafc'
         }}

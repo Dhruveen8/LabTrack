@@ -1,5 +1,7 @@
+import { useReducedMotion } from '../../utils/useReducedMotion';
 import React, { useState, useEffect } from 'react';
 import { PageHeader } from '../../components/common/PageHeader';
+import { LoadingSkeleton } from '../../components/common/LoadingSkeleton';
 import { reportService } from '../../services/reportService';
 import { 
   BarChart as ReBarChart, 
@@ -19,6 +21,7 @@ import {
 const COLORS = ['#1e40af', '#3b82f6', '#60a5fa', '#93c5fd', '#bfdbfe'];
 
 export const ReportsAnalyticsPage = () => {
+  const reduceMotion = useReducedMotion();
   const [loading, setLoading] = useState(true);
   const [trends, setTrends] = useState([]);
   const [topEquipment, setTopEquipment] = useState([]);
@@ -46,14 +49,14 @@ export const ReportsAnalyticsPage = () => {
   }, []);
 
   if (loading) {
-    return <div style={{ padding: '2rem' }}>Loading institutional analytics...</div>;
+    return <LoadingSkeleton label="Loading institutional analytics" />;
   }
 
   return (
     <div>
       <PageHeader title="Reports & Institutional Analytics" subtitle="Equipment utilization metrics, monthly borrowing trends, and lab performance reports" />
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '1.25rem', marginBottom: '1.5rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 400px), 1fr))', gap: '1.25rem', marginBottom: '1.5rem' }}>
 
         {/* Monthly Borrowing Trends */}
         <div className="portal-card">
@@ -68,7 +71,7 @@ export const ReportsAnalyticsPage = () => {
                 <XAxis dataKey="name" />
                 <YAxis />
                 <Tooltip />
-                <Line type="monotone" dataKey="value" stroke="#1e40af" strokeWidth={3} dot={{ r: 4 }} />
+                <Line isAnimationActive={!reduceMotion} type="monotone" dataKey="value" stroke="#1e40af" strokeWidth={3} dot={{ r: 4 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -87,7 +90,7 @@ export const ReportsAnalyticsPage = () => {
                 <XAxis type="number" />
                 <YAxis dataKey="name" type="category" tick={{ fontSize: 11 }} width={120} />
                 <Tooltip />
-                <Bar dataKey="value" fill="#3b82f6" radius={[0, 4, 4, 0]} />
+                <Bar isAnimationActive={!reduceMotion} dataKey="value" fill="#3b82f6" radius={[0, 4, 4, 0]} />
               </ReBarChart>
             </ResponsiveContainer>
           </div>

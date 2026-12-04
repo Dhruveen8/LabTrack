@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { PageHeader } from '../../components/common/PageHeader';
+import { LoadingSkeleton } from '../../components/common/LoadingSkeleton';
 import { useAuth, useLabTrack, useToast } from '../../context/hooks';
 import { requestService } from '../../services/requestService';
 import { formatDate } from '../../utils/dateFormat';
@@ -145,7 +146,7 @@ export const EventIssuePage = () => {
                 {equipment.name} ({equipment.availableQuantity} available)</option>)}
             </select></div>
           <div><label className="form-label" htmlFor={`event-quantity-${index}`}>Quantity</label>
-            <div style={{ display: 'flex', gap: '0.25rem' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem' }}>
               <button type="button" className="btn btn-secondary btn-icon" aria-label={`Decrease quantity ${index + 1}`} disabled={working || item.quantity <= 1}
                 onClick={() => updateItem(index, { quantity: item.quantity - 1 })}><Minus size={16} /></button>
               <input id={`event-quantity-${index}`} type="number" className="form-control" style={{ width: '80px' }} min="1" max={Math.min(model?.availableQuantity || 1, 1000)}
@@ -165,7 +166,7 @@ export const EventIssuePage = () => {
     <div className="portal-card">
       <h3>{isFaculty ? 'My Event Requests' : 'Event Requests'}</h3>
       <button type="button" className="btn btn-secondary btn-sm" onClick={() => Promise.all([loadRequests(), refreshData()]).catch(failure => setError(errorMessage(failure)))} disabled={working || loading}>Refresh</button>
-      {loading ? <p>Loading requests…</p> : !requests.length ? <p>No event requests yet.</p> : requests.map(request => <article key={request.id} style={{ borderTop: '1px solid #e2e8f0', padding: '1rem 0' }}>
+      {loading ? <LoadingSkeleton label="Loading event requests" /> : !requests.length ? <p>No event requests yet.</p> : requests.map(request => <article key={request.id} style={{ borderTop: '1px solid #e2e8f0', padding: '1rem 0' }}>
         <strong>#{request.id} — {request.event_name}</strong><p>{request.coordinator_name || user.name} · {labsList.find(lab => lab.id === request.lab_id)?.name || `Lab ${request.lab_id}`} · {request.status}</p>
         <p>{request.purpose}</p><p>Requested: {formatDate(request.created_at)} · Return: {formatDate(request.due_date)}</p>
         <p>Equipment: {allocationItems(request).map(item => `${equipmentList.find(model => model.id === item.model_id)?.name || `Equipment ${item.model_id}`} × ${item.quantity}`).join(', ') || 'See allocated assets'}</p>

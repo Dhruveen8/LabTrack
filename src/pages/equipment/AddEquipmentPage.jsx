@@ -61,7 +61,7 @@ export const AddEquipmentPage = () => {
 
       <div className="portal-card" style={{ maxWidth: '800px' }}>
         <form onSubmit={handleSubmit}>
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1rem' }}>
+          <div className="responsive-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: '1rem' }}>
             <div className="form-group">
               <label className="form-label">Equipment Model / Name</label>
               <input
@@ -90,7 +90,7 @@ export const AddEquipmentPage = () => {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <div className="responsive-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1rem' }}>
             <div className="form-group">
               <label className="form-label">Category</label>
               <select
@@ -122,7 +122,7 @@ export const AddEquipmentPage = () => {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <div className="responsive-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1rem' }}>
             <div className="form-group">
               <label className="form-label">Manufacturer Serial No. Prefix (Optional)</label>
               <input
@@ -160,7 +160,7 @@ export const AddEquipmentPage = () => {
             />
           </div>
 
-          <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1.5rem' }}>
             <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>
               <Save size={16} /> Register Equipment & Generate QR Labels
             </button>

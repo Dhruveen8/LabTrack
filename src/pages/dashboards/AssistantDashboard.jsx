@@ -118,7 +118,7 @@ export const AssistantDashboard = () => {
       </div>
 
       {/* Counter Statistics Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
         <StatCard title="Available Units" value={available} icon={CheckCircle} color="green" />
         <StatCard title="Currently Borrowed" value={borrowed} icon={Clock} color="blue" />
         <StatCard title="Pending Approvals" value={pendingRequests} icon={FileText} color="amber" />

@@ -1,56 +1,40 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { useAuth } from '../../context/hooks';
+import { useAuth, useToast } from '../../context/hooks';
+import { SupportContacts } from '../../components/common/SupportContacts';
 import { Lock, User, ArrowRight } from 'lucide-react';
 
 export const LoginPage = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
+  const { addToast } = useToast();
 
   const [emailOrId, setEmailOrId] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(true);
-  const [selectedRole] = useState('admin');
+  const [submitting, setSubmitting] = useState(false);
   // --- NR-4: Login error state ---
   const [loginError, setLoginError] = useState('');
 
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setLoginError('');
 
     // --- FE-1: Require actual credentials, no fallback defaults ---
-    if (!emailOrId || !password) {
+    if (!emailOrId.trim() || !password) {
       setLoginError('Please enter your University ID/Email and Password.');
       return;
     }
 
-    const result = await login(emailOrId, password, selectedRole);
-    if (result && !result.success) {
-      setLoginError(result.error || 'Invalid credentials. Please try again.');
+    setSubmitting(true);
+    const result = await login(emailOrId.trim(), password);
+    setSubmitting(false);
+    if (!result?.success) {
+      setLoginError(typeof result?.error === 'string' ? result.error : 'Unable to sign in. Please try again.');
       return;
     }
-    if (result?.success !== false) {
-      navigateToRoleDashboard(selectedRole);
-    }
-  };
-
-  const navigateToRoleDashboard = (role) => {
-    switch (role) {
-      case 'admin':
-        navigate('/admin/dashboard');
-        break;
-      case 'assistant':
-        navigate('/assistant/dashboard');
-        break;
-      case 'faculty':
-        navigate('/faculty/dashboard');
-        break;
-      case 'student':
-        navigate('/student/dashboard');
-        break;
-      default:
-        navigate('/admin/dashboard');
-    }
+    addToast('Signed in successfully.', 'success');
+    navigate('/', { replace: true });
   };
 
   return (
@@ -67,13 +51,15 @@ export const LoginPage = () => {
     >
       {/* Official Top Institutional Banner */}
       <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-        <img
-          src="/labtrack-chip.svg"
-          alt=""
-          width="72"
-          height="72"
-          className="auth-brand-icon"
-        />
+        <Link to="/" aria-label="LabTrack home">
+          <img
+            src="/labtrack-chip.svg"
+            alt=""
+            width="72"
+            height="72"
+            className="auth-brand-icon"
+          />
+        </Link>
         <h1 className="auth-brand-name">LabTrack</h1>
         <p style={{ fontSize: '0.875rem', color: '#64748b', fontWeight: 500, marginTop: '0.25rem' }}>
           Smart Laboratory Equipment Management System
@@ -107,14 +93,14 @@ export const LoginPage = () => {
           }}
         >
           <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>Account Authentication</span>
-          <span style={{ fontSize: '0.75rem', color: '#bfdbfe' }}>Secure SSL 256-bit</span>
+
         </div>
 
         <div style={{ padding: '1.5rem' }}>
           <form onSubmit={handleLoginSubmit}>
             {/* --- NR-4: Error banner --- */}
             {loginError && (
-              <div style={{
+              <div role="alert" style={{
                 backgroundColor: '#fef2f2',
                 border: '1px solid #fecaca',
                 color: '#991b1b',
@@ -123,19 +109,20 @@ export const LoginPage = () => {
                 marginBottom: '1rem',
                 fontSize: '0.85rem'
               }}>
-                ⚠️ {loginError}
+                {loginError}
               </div>
             )}
 
             <div className="form-group">
-              <label className="form-label">University ID / Email Address</label>
+              <label htmlFor="login-username" className="form-label">University ID / Email Address</label>
               <div style={{ position: 'relative' }}>
                 <User size={16} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
                 <input
                   type="text"
                   className="form-control"
                   style={{ paddingLeft: '34px' }}
-                  placeholder="e.g. STU-2024-884 or user@university.edu"
+                  autoComplete="username"
+                  id="login-username"
                   value={emailOrId}
                   onChange={(e) => setEmailOrId(e.target.value)}
                 />
@@ -143,38 +130,28 @@ export const LoginPage = () => {
             </div>
 
             <div className="form-group">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.375rem' }}>
-                <label className="form-label" style={{ marginBottom: 0 }}>Password</label>
-                <a href="#forgot" onClick={(e) => { e.preventDefault(); alert('Please contact University IT Helpdesk to reset password.'); }} style={{ fontSize: '0.75rem', color: '#1e40af' }}>
-                  Forgot Password?
-                </a>
-              </div>
+              <label htmlFor="login-password" className="form-label">Password</label>
               <div style={{ position: 'relative' }}>
                 <Lock size={16} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
                 <input
                   type="password"
                   className="form-control"
                   style={{ paddingLeft: '34px' }}
-                  placeholder="••••••••••••"
+                  autoComplete="current-password"
+                  id="login-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem', color: '#475569', cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                />
-                Remember Me
-              </label>
-            </div>
+            <details className="password-help">
+              <summary>Forgot your password?</summary>
+              <SupportContacts fallback="Contact your university IT helpdesk to reset your password." />
+            </details>
 
-            <button type="submit" className="btn btn-primary" style={{ width: '100%', marginBottom: '1rem' }}>
-              Sign In to Portal <ArrowRight size={16} />
+            <button type="submit" disabled={submitting} className="btn btn-primary" style={{ width: '100%', marginBottom: '1rem' }}>
+              {submitting ? 'Signing in…' : 'Sign In to Portal'} <ArrowRight size={16} />
             </button>
 
             <div style={{ textAlign: 'center', fontSize: '0.85rem', color: '#475569' }}>
@@ -185,7 +162,7 @@ export const LoginPage = () => {
         </div>
 
         <div style={{ padding: '0.75rem', backgroundColor: '#f8fafc', borderTop: '1px solid #e2e8f0', textAlign: 'center', fontSize: '0.75rem', color: '#64748b' }}>
-          University Information Technology Services © 2026–2027
+          University Information Technology Services
         </div>
       </div>
     </div>

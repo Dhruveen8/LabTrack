@@ -67,6 +67,7 @@ export const Modal = ({ isOpen, onClose, title, children, footer }) => {
               backgroundColor: '#f8fafc',
               display: 'flex',
               justifyContent: 'flex-end',
+              flexWrap: 'wrap',
               gap: '0.5rem'
             }}
           >

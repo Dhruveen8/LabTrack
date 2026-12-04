@@ -1,0 +1,331 @@
+[
+  {
+    "reference": "D:\\PROJECTS\\LABTRACK\\output\\report_work\\1_CoverPage.docx",
+    "sha256": "339d5076cae0ff43fe69c28bae92a47ac3bccc129c56b01370ae37a29be21e08",
+    "sections": [
+      {
+        "width": 7562215,
+        "height": 10689590,
+        "left": 731520,
+        "right": 731520,
+        "top": 631190,
+        "bottom": 731520
+      }
+    ],
+    "parts": [
+      {
+        "part": "[Content_Types].xml",
+        "size": 1628,
+        "sha256": "0f77ba78630d32717f09ac926ce32cef85fb81f86746de1f671bde800d1f69e7"
+      },
+      {
+        "part": "_rels/.rels",
+        "size": 590,
+        "sha256": "e19238d7a71fa7a2490776252686f70e2de6238c87cd509b5e3a3cc07c2ea4df"
+      },
+      {
+        "part": "word/document.xml",
+        "size": 26565,
+        "sha256": "30fb96462bf58a18a4f6b9db7a11c6ac830829f75cf343d80774575332f91198"
+      },
+      {
+        "part": "word/_rels/document.xml.rels",
+        "size": 1214,
+        "sha256": "d716b48e0297499aa923d4aec129af31dbe2a01a3b64dd473d5aa5b6f613ac66"
+      },
+      {
+        "part": "word/footnotes.xml",
+        "size": 3056,
+        "sha256": "78bf1cd5960e765daa1b37b4f6b479cd0f337a4a6ea2e1b3aec85bd2b79f064c"
+      },
+      {
+        "part": "word/endnotes.xml",
+        "size": 3050,
+        "sha256": "acf8cdd5424b9b4113b18c01324c7361e2515965989fab176139ff070a22b906"
+      },
+      {
+        "part": "word/media/image1.jpeg",
+        "size": 41861,
+        "sha256": "109a07613a7fef4c8e50fb337146b4285b91b5f3342814e69902bfbb0cad975b"
+      },
+      {
+        "part": "word/theme/theme1.xml",
+        "size": 8393,
+        "sha256": "70a70d84494772c1855ec6c2f9a16e0fc6cc41bdb0ce3743563ed943b63e07b8"
+      },
+      {
+        "part": "word/settings.xml",
+        "size": 8298,
+        "sha256": "b3ed5bd26385a8a425f868b41fd095779e232c13828ac353a19dc77890ffde1b"
+      },
+      {
+        "part": "word/styles.xml",
+        "size": 34096,
+        "sha256": "cd048074e0890077b1457bd9bd2453064ff81f3d09c7534a933c7e6d090aa96c"
+      },
+      {
+        "part": "word/webSettings.xml",
+        "size": 1091,
+        "sha256": "2fe3e0faf9b0f7d14c7ddaadf94a7531c01f051e1a56af8b93d7672c86392e93"
+      },
+      {
+        "part": "word/fontTable.xml",
+        "size": 3164,
+        "sha256": "a7cebc0e44728cf7ac9c130f0cbb68c259d65e7644465eca606ab5896b248c40"
+      },
+      {
+        "part": "docProps/core.xml",
+        "size": 711,
+        "sha256": "6f0c6f71c692ef7286f1b610a9c0a91b8de59cf309d678cfdf1b50d4dca82135"
+      },
+      {
+        "part": "docProps/app.xml",
+        "size": 991,
+        "sha256": "0775bfd50a769fe75320d746918662865c3bcf1758d6a876375cd8ff5063ed1d"
+      }
+    ]
+  },
+  {
+    "reference": "D:\\PROJECTS\\LABTRACK\\output\\report_work\\2_Firstpage.docx",
+    "sha256": "3fa59e66af61632329498e194b6bc93aa1fdbfe17eb0b82ac1937a0745512a02",
+    "sections": [
+      {
+        "width": 7562215,
+        "height": 10689590,
+        "left": 731520,
+        "right": 731520,
+        "top": 631190,
+        "bottom": 731520
+      }
+    ],
+    "parts": [
+      {
+        "part": "[Content_Types].xml",
+        "size": 1678,
+        "sha256": "d377d4b8d71b99d9f79eba2969b4789259e63079931dcf359f90e5d7787772d7"
+      },
+      {
+        "part": "_rels/.rels",
+        "size": 590,
+        "sha256": "e19238d7a71fa7a2490776252686f70e2de6238c87cd509b5e3a3cc07c2ea4df"
+      },
+      {
+        "part": "word/document.xml",
+        "size": 31782,
+        "sha256": "f20ad801c1649c22a26b6ade228990e961913232a478cafd63ce5f52d284b79c"
+      },
+      {
+        "part": "word/_rels/document.xml.rels",
+        "size": 1346,
+        "sha256": "8ed2cd86522d78c08903d213065f99bd1f42813aae8d3c98b37e9a6f0f16f52d"
+      },
+      {
+        "part": "word/footnotes.xml",
+        "size": 3056,
+        "sha256": "a53f650023c4de79feed19703d31158d1b3823514adbeb7af7861a128b844765"
+      },
+      {
+        "part": "word/endnotes.xml",
+        "size": 3050,
+        "sha256": "6815efcb12ffb706805f4ed7b7f40ef2d722103323b495e774002f261375951f"
+      },
+      {
+        "part": "word/media/image1.png",
+        "size": 679861,
+        "sha256": "510a9487df229568e0cb6afcc7afde49b35cad8fd69c9bbd89a1b0ba517a3c47"
+      },
+      {
+        "part": "word/media/image2.jpeg",
+        "size": 19285,
+        "sha256": "7fa709ebf7edb53bea4d2e953f9fe89c3fdd75b5d14f701f0e13d4c5ce2112d9"
+      },
+      {
+        "part": "word/theme/theme1.xml",
+        "size": 8393,
+        "sha256": "70a70d84494772c1855ec6c2f9a16e0fc6cc41bdb0ce3743563ed943b63e07b8"
+      },
+      {
+        "part": "word/settings.xml",
+        "size": 9808,
+        "sha256": "c7128a4d753b89ac6fee671bf43795a81aaead527aee6f6744a5433a00156a0b"
+      },
+      {
+        "part": "word/styles.xml",
+        "size": 34665,
+        "sha256": "5bf409ea1dbdf9f64bed7f56c11b22b597154589ee157b08bb0f1f2105d0d1ab"
+      },
+      {
+        "part": "word/webSettings.xml",
+        "size": 1091,
+        "sha256": "2fe3e0faf9b0f7d14c7ddaadf94a7531c01f051e1a56af8b93d7672c86392e93"
+      },
+      {
+        "part": "word/fontTable.xml",
+        "size": 3428,
+        "sha256": "7b52291181ccba9d8781d8f5e224d9b7e98e7fb8636348a477de8786b538e383"
+      },
+      {
+        "part": "docProps/core.xml",
+        "size": 711,
+        "sha256": "6f0c6f71c692ef7286f1b610a9c0a91b8de59cf309d678cfdf1b50d4dca82135"
+      },
+      {
+        "part": "docProps/app.xml",
+        "size": 992,
+        "sha256": "e95c53b49fe67686a9000e6316ac5cf840f9f83365cb35531a1be7024fb44cd9"
+      }
+    ]
+  },
+  {
+    "reference": "D:\\PROJECTS\\LABTRACK\\output\\report_work\\3_Certificate.docx",
+    "sha256": "ff841faf18d3d7ad1dcf7043769dbde7b4bb7fb4523549819b010cb608cd9dc8",
+    "sections": [
+      {
+        "width": 7562215,
+        "height": 10689590,
+        "left": 1097280,
+        "right": 731520,
+        "top": 731520,
+        "bottom": 731520
+      }
+    ],
+    "parts": [
+      {
+        "part": "[Content_Types].xml",
+        "size": 1364,
+        "sha256": "0f8f2545bad82a1f8f7041d6f898d289c22a19e9aeb3d05aa2b7944d225c4a19"
+      },
+      {
+        "part": "_rels/.rels",
+        "size": 590,
+        "sha256": "e19238d7a71fa7a2490776252686f70e2de6238c87cd509b5e3a3cc07c2ea4df"
+      },
+      {
+        "part": "word/document.xml",
+        "size": 28924,
+        "sha256": "d16bec86ec372a69eb09b2be0a3d78f77e2bd3196bc22e3f74f312b249ebcf45"
+      },
+      {
+        "part": "word/_rels/document.xml.rels",
+        "size": 950,
+        "sha256": "326117a3d72f7833a0b49fc74f08a70ae10d90c44bfd2f21ee875c056308ae58"
+      },
+      {
+        "part": "word/media/image1.jpeg",
+        "size": 41861,
+        "sha256": "109a07613a7fef4c8e50fb337146b4285b91b5f3342814e69902bfbb0cad975b"
+      },
+      {
+        "part": "word/theme/theme1.xml",
+        "size": 8393,
+        "sha256": "70a70d84494772c1855ec6c2f9a16e0fc6cc41bdb0ce3743563ed943b63e07b8"
+      },
+      {
+        "part": "word/settings.xml",
+        "size": 18302,
+        "sha256": "bf4f6c5c65665200468eb3c3980d3195de1a9273ed6f73639f7ce225c0fdef51"
+      },
+      {
+        "part": "word/styles.xml",
+        "size": 18853,
+        "sha256": "a38c2e259659fb6de8b3584c096f6bae24e5267d709794bf433e5cd436bbb4db"
+      },
+      {
+        "part": "word/webSettings.xml",
+        "size": 1091,
+        "sha256": "2fe3e0faf9b0f7d14c7ddaadf94a7531c01f051e1a56af8b93d7672c86392e93"
+      },
+      {
+        "part": "word/fontTable.xml",
+        "size": 3160,
+        "sha256": "fc18d61df72c1d6799ab005bd23152387cca0b308279256453762b7a44106795"
+      },
+      {
+        "part": "docProps/core.xml",
+        "size": 715,
+        "sha256": "bfed311f6cd639a6eaab4e27000a501249fea580a8d42b73415097b15a9a0284"
+      },
+      {
+        "part": "docProps/app.xml",
+        "size": 999,
+        "sha256": "d0539a55ed5f285fd5f1c15dc9a0bb2d2cfb243107d72d25db380e89026283ca"
+      }
+    ]
+  },
+  {
+    "reference": "D:\\PROJECTS\\LABTRACK\\output\\report_work\\5_Report Format-Development.docx",
+    "sha256": "79cde1a2bb77099112e4197eec0cb1ddd5a106271b08f71f5b1b1371b56b61c4",
+    "sections": [
+      {
+        "width": 7562215,
+        "height": 10972800,
+        "left": 914400,
+        "right": 914400,
+        "top": 914400,
+        "bottom": 914400
+      }
+    ],
+    "parts": [
+      {
+        "part": "[Content_Types].xml",
+        "size": 1445,
+        "sha256": "72e1a7e789e238175e21a964870a263fd2426d6877bd868693e211a4eb23e587"
+      },
+      {
+        "part": "_rels/.rels",
+        "size": 590,
+        "sha256": "e19238d7a71fa7a2490776252686f70e2de6238c87cd509b5e3a3cc07c2ea4df"
+      },
+      {
+        "part": "word/document.xml",
+        "size": 81822,
+        "sha256": "1a2774eda0c2dbec285805bcd91582b7b76e0d0b336c43e020bad68d391b7e54"
+      },
+      {
+        "part": "word/_rels/document.xml.rels",
+        "size": 950,
+        "sha256": "88f80560ab13c082cc73a423a90131d6040dbb0ef7e655d797a214a2f481cf8f"
+      },
+      {
+        "part": "word/theme/theme1.xml",
+        "size": 8393,
+        "sha256": "70a70d84494772c1855ec6c2f9a16e0fc6cc41bdb0ce3743563ed943b63e07b8"
+      },
+      {
+        "part": "word/settings.xml",
+        "size": 5117,
+        "sha256": "b5f7668121c19d8f3ead74cdc31d6cbcf1359e43750c4326d75553f67d0ad559"
+      },
+      {
+        "part": "word/numbering.xml",
+        "size": 61133,
+        "sha256": "5e06b2ea6bdfe21b1c98ba0ecb3bb87f0ea7923dc457ccfdb6466eeb4cf5987f"
+      },
+      {
+        "part": "word/styles.xml",
+        "size": 33790,
+        "sha256": "66c4e839d201f6fd3d57af7d5998731fe35bc6dc389842f2d16bc5818c488d6d"
+      },
+      {
+        "part": "word/webSettings.xml",
+        "size": 1091,
+        "sha256": "2fe3e0faf9b0f7d14c7ddaadf94a7531c01f051e1a56af8b93d7672c86392e93"
+      },
+      {
+        "part": "word/fontTable.xml",
+        "size": 3164,
+        "sha256": "4d7a1e60c20364ec6ac298a762cc81e694d2b65d45c8e3083fe7983072ba76ec"
+      },
+      {
+        "part": "docProps/core.xml",
+        "size": 767,
+        "sha256": "b6c1d3d5dd4d49477ec75e12d3cc31dd153ffb1cc9043415acb33ba89c84e98e"
+      },
+      {
+        "part": "docProps/app.xml",
+        "size": 1005,
+        "sha256": "5d62e9555a7198a23afd512c55f3cf154c776b5dfd4b1a0ae36d12cf11df516f"
+      }
+    ]
+  }
+]

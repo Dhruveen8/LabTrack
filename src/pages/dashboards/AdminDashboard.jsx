@@ -1,3 +1,4 @@
+import { useReducedMotion } from '../../utils/useReducedMotion';
 import React from 'react';
 import { useLabTrack } from '../../context/hooks';
 import { PageHeader } from '../../components/common/PageHeader';
@@ -9,6 +10,7 @@ import { Package, CheckCircle, Clock, AlertTriangle, FileSpreadsheet, Building2,
 import { BarChart as ReBarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
 export const AdminDashboard = () => {
+  const reduceMotion = useReducedMotion();
   const { equipmentList, labsList, departmentsList, transactionsList, requestsList } = useLabTrack();
 
   const totalEquipment = equipmentList.reduce((acc, item) => acc + (parseInt(item.quantity, 10) || 0), 0);
@@ -61,7 +63,7 @@ export const AdminDashboard = () => {
         title="University Laboratory System Administration"
         subtitle="Institution-wide department oversight, facility management, and asset utilization analytics"
         actions={
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
             <Link to="/labs" className="btn btn-primary btn-sm">
               <Building2 size={14} /> Manage Laboratories ({labsList.length})
             </Link>
@@ -73,7 +75,7 @@ export const AdminDashboard = () => {
       />
 
       {/* KPI Stats Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
         <StatCard title="Total Registered Units" value={totalEquipment} icon={Package} color="blue" subtext={`Across ${labsList.length} laboratories`} />
         <StatCard title="Available in Labs" value={available} icon={CheckCircle} color="green" subtext="Ready for checkout" />
         <StatCard title="Currently Issued" value={borrowed} icon={Clock} color="purple" subtext="In active circulation" />
@@ -83,7 +85,7 @@ export const AdminDashboard = () => {
       </div>
 
       {/* Analytics Visualizations Section */}
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1.25rem', marginBottom: '1.5rem' }}>
+      <div className="responsive-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: '1.25rem', marginBottom: '1.5rem' }}>
         {/* Lab-wise Distribution Bar Chart */}
         <div className="portal-card" style={{ marginBottom: 0 }}>
           <div className="portal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -100,9 +102,9 @@ export const AdminDashboard = () => {
                 <XAxis dataKey="name" tick={{ fontSize: 12 }} />
                 <YAxis tick={{ fontSize: 12 }} />
                 <Tooltip />
-                <Bar dataKey="Available" fill="#15803d" />
-                <Bar dataKey="Borrowed" fill="#1e40af" />
-                <Bar dataKey="Maintenance" fill="#b45309" />
+                <Bar isAnimationActive={!reduceMotion} dataKey="Available" fill="#15803d" />
+                <Bar isAnimationActive={!reduceMotion} dataKey="Borrowed" fill="#1e40af" />
+                <Bar isAnimationActive={!reduceMotion} dataKey="Maintenance" fill="#b45309" />
               </ReBarChart>
             </ResponsiveContainer>
           </div>
@@ -117,7 +119,7 @@ export const AdminDashboard = () => {
           <div style={{ width: '100%', height: '180px' }}>
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={pieData} cx="50%" cy="50%" innerRadius={40} outerRadius={70} paddingAngle={4} dataKey="value">
+                <Pie isAnimationActive={!reduceMotion} data={pieData} cx="50%" cy="50%" innerRadius={40} outerRadius={70} paddingAngle={4} dataKey="value">
                   {pieData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}

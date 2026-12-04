@@ -7,3 +7,7 @@
 .request-tracking-dialog__header p { margin-top: .2rem; font-size: .8rem; color: var(--color-text-muted); }
 .request-tracking-dialog__content { padding: 1.25rem; }
 .request-tracking-dialog .request-tracking { min-width: 0; max-width: none; }
+
+@media (max-width: 767px) {
+  .request-tracking-action { min-width: 0; }
+}

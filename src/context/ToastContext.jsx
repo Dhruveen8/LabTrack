@@ -25,6 +25,7 @@ export const ToastProvider = ({ children }) => {
         position: 'fixed',
         bottom: '20px',
         right: '20px',
+        maxWidth: 'calc(100% - 40px)',
         zIndex: 9999,
         display: 'flex',
         flexDirection: 'column',
@@ -33,6 +34,7 @@ export const ToastProvider = ({ children }) => {
         {toasts.map(toast => (
           <div
             key={toast.id}
+            role={['error', 'danger'].includes(toast.type) ? 'alert' : 'status'}
             style={{
               padding: '10px 16px',
               borderRadius: '6px',
@@ -47,7 +49,10 @@ export const ToastProvider = ({ children }) => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              minWidth: '250px'
+              width: 'fit-content',
+              maxWidth: '100%',
+              alignSelf: 'flex-end',
+              overflowWrap: 'anywhere'
             }}
           >
             <span>{toast.message}</span>

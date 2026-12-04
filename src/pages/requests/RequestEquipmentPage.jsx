@@ -1,9 +1,10 @@
 import { useLabTrack, useAuth } from '../../context/hooks';
+import { cartError } from '../../utils/cart';
 import { formatDate } from '../../utils/dateFormat';
 import React, { useState } from 'react';
 import { CartPage } from './CartPage';
 import { PageHeader } from '../../components/common/PageHeader';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Send, Clock, AlertCircle, Calendar } from 'lucide-react';
 
 export const RequestEquipmentPage = ({ quickBorrow = false }) => {
@@ -13,6 +14,7 @@ export const RequestEquipmentPage = ({ quickBorrow = false }) => {
 
 const SingleRequestEquipmentPage = ({ quickBorrow = false }) => {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const { user } = useAuth();
   const { equipmentList: inventoryEquipment, createRequestAction, systemSettings } = useLabTrack();
   const equipmentList = inventoryEquipment.filter(model => !quickBorrow || !model.requiresHodApproval).map(model => ({ ...model, availableQuantity: model.availableInHomeLab }));
@@ -28,15 +30,15 @@ const SingleRequestEquipmentPage = ({ quickBorrow = false }) => {
   const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
   const defaultEndStr = new Date(Date.now() + Math.min(maxDays, isFaculty ? 14 : 7) * 86400000).toISOString().split('T')[0];
 
-  const [selectedEqId, setSelectedEqId] = useState(equipmentList[0]?.id || 'EQ-1001');
+  const [selectedEqId, setSelectedEqId] = useState(null);
   const [qty, setQty] = useState(1);
   const [fromDate, setFromDate] = useState(todayStr);
   const [untilDate, setUntilDate] = useState(quickBorrow ? todayStr : defaultEndStr);
-  const [purpose, setPurpose] = useState('Academic Coursework / Capstone Project');
+  const [purpose, setPurpose] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
-  const selectedEq = equipmentList.find(e => e.id === selectedEqId) || equipmentList[0];
-  const isUnavailable = selectedEq && selectedEq.availableQuantity === 0;
+  const selectedEq = equipmentList.find(e => String(e.id) === (selectedEqId ?? params.get('id'))) || equipmentList[0];
+  const isUnavailable = !selectedEq || !selectedEq.availableQuantity;
 
   // Calculate requested duration in days
   const startD = new Date(fromDate);
@@ -47,11 +49,16 @@ const SingleRequestEquipmentPage = ({ quickBorrow = false }) => {
   const isDurationValid = quickBorrow ? !!fromDate : diffDays >= 1 && diffDays <= maxDays;
 
   // Max selectable date based on dynamic limit
-  const maxAllowedDate = new Date(startD.getTime() + maxDays * 86400000).toISOString().split('T')[0];
+  const maxAllowedDate = fromDate ? new Date(startD.getTime() + maxDays * 86400000).toISOString().split('T')[0] : undefined;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
+
+    if (!selectedEq || isUnavailable || !purpose.trim()) {
+      setErrorMsg('Select available equipment and enter the purpose of your request.');
+      return;
+    }
 
     if (!quickBorrow && diffDays < 1) {
       setErrorMsg('Return date must be after the required start date.');
@@ -77,12 +84,12 @@ const SingleRequestEquipmentPage = ({ quickBorrow = false }) => {
         requiredFrom: quickBorrow ? `${fromDate}T00:00:00+05:30` : fromDate,
         requiredUntil: quickBorrow ? `${fromDate}T23:59:59+05:30` : untilDate,
         kind: quickBorrow ? 'QUICK_BORROW' : 'STANDARD',
-        purpose
+        purpose: purpose.trim()
       });
       navigate('/requests');
     } catch (err) {
       console.error(err);
-      setErrorMsg(err.response?.data?.detail || err.message || 'Failed to submit request');
+      setErrorMsg(cartError(err));
     }
   };
 
@@ -115,7 +122,7 @@ const SingleRequestEquipmentPage = ({ quickBorrow = false }) => {
         </div>
 
         {errorMsg && (
-          <div className="portal-card" style={{ backgroundColor: '#fef2f2', borderColor: '#fecaca', color: '#b91c1c', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div role="alert" className="portal-card" style={{ backgroundColor: '#fef2f2', borderColor: '#fecaca', color: '#b91c1c', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <AlertCircle size={18} />
             <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{errorMsg}</span>
           </div>
@@ -126,8 +133,8 @@ const SingleRequestEquipmentPage = ({ quickBorrow = false }) => {
             <label className="form-label">Select Equipment</label>
             <select
               className="form-select"
-              value={selectedEqId}
-              onChange={(e) => setSelectedEqId(parseInt(e.target.value, 10))}
+              value={selectedEq?.id ?? ''}
+              onChange={(e) => setSelectedEqId(e.target.value)}
             >
               {equipmentList.map(eq => (
                 <option key={eq.id} value={eq.id}>
@@ -137,7 +144,9 @@ const SingleRequestEquipmentPage = ({ quickBorrow = false }) => {
             </select>
           </div>
 
-          {isUnavailable && (
+          {!selectedEq && <p role="status">No equipment is available to request.</p>}
+
+          {selectedEq && isUnavailable && (
             <div className="portal-card" style={{ backgroundColor: '#fffbeb', borderColor: '#fef08a', marginBottom: '1rem' }}>
               <div style={{ color: '#b45309', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <Clock size={16} /> Currently All Units In Use
@@ -148,7 +157,7 @@ const SingleRequestEquipmentPage = ({ quickBorrow = false }) => {
             </div>
           )}
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <div className="responsive-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '1rem' }}>
             <div className="form-group">
               <label className="form-label">Required From Date</label>
               <input
@@ -215,7 +224,7 @@ const SingleRequestEquipmentPage = ({ quickBorrow = false }) => {
           <button
             type="submit"
             className="btn btn-primary"
-            disabled={!isDurationValid}
+            disabled={!isDurationValid || isUnavailable}
             style={{ width: '100%' }}
           >
             <Send size={16} /> Submit Equipment Request for Assistant Review
